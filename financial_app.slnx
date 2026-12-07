@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="financial_app/financial_app.vcxproj" />
+  <Project Path="financial_app/financial_app.vcxproj" Id="fd8b7964-9c6d-4bc6-820a-2124a0b44cc5" />
 </Solution>
