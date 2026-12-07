@@ -52,32 +52,81 @@ int menu() {
 	cout << "5. View stats" << endl;
 	cout << "6. Budget and goals" << endl;
 	cout << "7. Exit" << endl;
-	int choice = inputControl(1, 6);
+	int choice = inputControl(1, 7);
 	return choice;
 }
 
-void accounts() {
-	cout << "------------" << endl;
-	cout << "  ACCOUNTS  " << endl;
-	cout << "------------" << endl << endl;
-	cout << "1. add account" << endl;
-	cout << "2. delete account" << endl;
-	cout << "3. back to the menu" << endl;
-	int choice = inputControl(1, 3);
-	switch (choice) {
-	case 1: {
-		//add account
-		break;
+void servers() {
+	system("cls");
+	while (true) {
+		cout << "------------" << endl;
+		cout << "  ACCOUNTS  " << endl;
+		cout << "------------" << endl << endl;
+		cout << "1. add account" << endl;
+		cout << "2. delete account" << endl;
+		cout << "3. back to the menu" << endl;
+		int choice = inputControl(1, 3);
+		switch (choice) {
+		case 1: {
+			system("cls");
+			ACCOUNT a;
+			cout << "Insert the name(or 0 to exit): ";
+			getline(cin, a.name);
+			if (a.name == "0") {
+				system("cls");
+				break;
+			}
+			cout << "Insert the balance: ";
+			a.money = inputControl(0, 1000000);
+			accounts.push_back(a);
+			cout << endl << "Account added succesfully";
+			back();
+			break;
+		}
+		case 2: {
+			system("cls");
+			if (accounts.empty()) {
+				cout << "No accounts to delete" << endl;
+				back();
+				break;
+			}
+			cout << "What account you want to delete?(or 0 to exit)" << endl;
+			string name;
+			while (true) {
+				for (int i = 0;i < accounts.size();i++) {
+					cout << accounts[i].name << " | ";
+				}
+				cout << endl;
+				getline(cin, name);
+				if (name == "0") {
+					break;
+				}
+				bool found = false;
+				for (int i = 0;i < accounts.size();i++) {
+					if (name == accounts[i].name) {
+						found = true;
+						accounts.erase(accounts.begin() + i);
+					}
+				}
+				if (!found) {
+					continue;
+				}
+				break;
+			}
+			if (name == "0") {
+				system("cls");
+				break;
+			}
+			cout << endl<<"Account deleted successfully";
+			back();
+			break;
+		}
+		case 3: {
+			system("cls");
+			return;
+		}
+		}
 	}
-	case 2: {
-		//delete account
-		break;
-	}
-	case 3: {
-		return;
-	}
-	}
-
 }
 
 void balance() {
@@ -108,7 +157,7 @@ int main() {
 		int choice = menu();
 		switch (choice) {
 		case 1: {
-			accounts();
+			servers();
 			break;
 		}
 		case 2: {
