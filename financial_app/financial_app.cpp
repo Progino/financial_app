@@ -2,6 +2,9 @@
 #include <string>
 #include <limits>
 #include <vector>
+#include <fstream>
+#include <sstream>
+#include <ctime>
 
 using namespace std;
 
@@ -9,8 +12,20 @@ struct ACCOUNT {
 	string name;
 	int money;
 };
+struct TRANSACTION {
+	string type;
+	int amount;
+	string category;
+	string account;
+	string toAccount;
+	string date;
+};
 
 vector<ACCOUNT> accounts;
+vector<TRANSACTION> tra;
+
+const string a = "accounts.txt";
+const string t = "transactions.txt";
 
 int inputControl(int min, int max) {
 	int input;
@@ -39,6 +54,111 @@ void back() {
 	cin.get();
 	system("cls");
 	return;
+}
+
+string currentDay() {
+	string year;
+	string month;
+	string day;
+
+	time_t current = time(0);
+	tm tm;
+	localtime_s(&tm, &current);
+
+	year = to_string(1900 + tm.tm_year);
+	month = to_string(1 + tm.tm_mon);
+	day = to_string(tm.tm_mday);
+	if (month.length() == 1) {
+		month = "0" + month;
+	}
+	if (day.length() == 1) {
+		day = "0" + day;
+	}
+	return year + "/" + month + "/" + day;
+}
+
+void saveAccounts() {
+	ofstream file(a);
+	if (!file.is_open()) {
+		cout << "Unable to open the file" << endl;
+		return;
+	}
+
+	for (int i = 0;i < accounts.size();i++) {
+		file << accounts[i].name << ";" << accounts[i].money << ";" << endl;
+	}
+	file.close();
+}
+
+void loadAccounts() {
+	ifstream file(a);
+	if (!file.is_open()) {
+		cout << "Unable to open the file" << endl;
+		return;
+	}
+
+	string line;
+	int i = 0;
+	while (getline(file,line)) {
+		if (line.empty()) continue;
+		stringstream ss(line);
+		string name;
+		string balance;
+		ACCOUNT p;
+		getline(ss, name, ';');
+		p.name = name;
+		getline(ss, balance, ';');
+		p.money = stoi(balance);
+		i++;
+		accounts.push_back(p);
+	}
+	file.close();
+}
+
+void saveTransactions() {
+	ofstream file(t);
+	if (!file.is_open()) {
+		cout << "Unable to open the file" << endl;
+		return;
+	}
+	for (int i = 0;i < tra.size();i++) {
+		file << tra[i].type << ";" << tra[i].amount << ";" << tra[i].category << ";" << tra[i].account << ";" << tra[i].toAccount << ";" << tra[i].date << ";"<<endl;
+	}
+	file.close();
+}
+
+void loadTransactions(){
+	ifstream file(t);
+	if (!file.is_open()) {
+		cout << "Unable to open file" << endl;
+		return;
+	}
+	string line;
+	while (getline(file, line)) {
+		if (line.empty()) continue;
+		stringstream ss(line);
+		string type;
+		string amount;
+		string category;
+		string account;
+		string toAccount;
+		string date;
+		TRANSACTION p;
+		getline(ss, type, ';');
+		p.type = type;
+		getline(ss, amount, ';');
+		p.amount = stoi(amount);
+		getline(ss, category, ';');
+		p.category = category;
+		getline(ss, account, ';');
+		p.account = account;
+		getline(ss, toAccount, ';');
+		p.toAccount = toAccount;
+		getline(ss, date, ';');
+		p.date = date;
+		tra.push_back(p);
+	}
+	file.close();
 }
 
 int menu() {
@@ -92,6 +212,7 @@ void servers() {
 			cout << "Insert the balance: ";
 			a.money = inputControl(0, 1000000);
 			accounts.push_back(a);
+			saveAccounts();
 			cout << endl << "Account added succesfully";
 			back();
 			break;
@@ -115,6 +236,7 @@ void servers() {
 				break;
 			}
 			accounts.erase(accounts.begin() + (p-1));
+			saveAccounts();
 			cout << endl<<"Account deleted successfully";
 			back();
 			break;
@@ -141,6 +263,7 @@ void transactions() {
 		switch (choice) {
 		case 1: {
 			system("cls");
+			TRANSACTION n;
 			if (accounts.empty()) {
 				cout << "Add an account first";
 				back();
@@ -156,18 +279,27 @@ void transactions() {
 				system("cls");
 				break;
 			}
+			n.account = accounts[p - 1].name;
+			n.toAccount = "";
+			n.type = "income";
+			n.date = currentDay();
 			cout << endl << "Insert the income: ";
 			int income = inputControl(0, 100000000);
+			n.amount = income;
 			accounts[p - 1].money += income;
+			saveAccounts();
 			cout <<endl<< "Income added succesfully";
 			if (accounts[p - 1].money < 0) {
 				cout << endl << "You are in debt of " << (0 - accounts[p - 1].money) << "$" << endl;
 			}
+			tra.push_back(n);
+			saveTransactions();
 			back();
 			break;
 		}
 		case 2: {
 			system("cls");
+			TRANSACTION n;
 			if (accounts.empty()) {
 				cout << "Add an account first";
 				back();
@@ -183,9 +315,17 @@ void transactions() {
 				system("cls");
 				break;
 			}
+			n.account = accounts[p - 1].name;
+			n.toAccount = "";
+			n.type = "expense";
+			n.date = currentDay();
 			cout << endl << "Insert the expense: ";
 			int expense = inputControl(0, 1000000);
+			n.amount = expense;
 			accounts[p - 1].money -= expense;
+			tra.push_back(n);
+			saveAccounts();
+			saveTransactions();
 			cout << endl << "expense subtract succesfully";
 			if (accounts[p - 1].money < 0) {
 				cout <<endl << "You are in debt of " << (0 - accounts[p - 1].money) << "$" << endl;
@@ -199,6 +339,7 @@ void transactions() {
 			int secondAccount;
 			int amount;
 			bool exit = false;
+			TRANSACTION n;
 			while (true) {
 				if (accounts.size() < 2) {
 					cout << "Add at least two accounts first";
@@ -262,6 +403,14 @@ void transactions() {
 			}
 			accounts[firstAccount].money -= amount;
 			accounts[secondAccount].money += amount;
+			n.account = accounts[firstAccount].name;
+			n.toAccount = accounts[secondAccount].name;
+			n.type = "transfer";
+			n.amount = amount;
+			n.date = currentDay();
+			tra.push_back(n);
+			saveTransactions();
+			saveAccounts();
 			cout << endl << "Transerred the money succesfully";
 			back();
 			break;
@@ -348,6 +497,8 @@ void balance() {
 }
    
 int main() {
+	loadAccounts();
+	loadTransactions();
 	while (true) {
 		int choice = menu();
 		switch (choice) {
