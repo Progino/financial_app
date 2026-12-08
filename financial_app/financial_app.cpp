@@ -276,24 +276,74 @@ void transactions() {
 
 void balance() {
 	system("cls");
-	cout << "-------------" << endl;
-	cout << "   BALANCE   " << endl;
-	cout << "-------------" << endl<<endl;
-	cout << "1. View all balances" << endl;
-	cout << "2. View one account" << endl;
-	cout << "3. Back to the menu" << endl;
-	int choice = inputControl(1, 4);
-	switch (choice) {
-	case 1: {
-		//all balances
-		break;
-	}
-	case 2: {
-		//one balance
-	}
-	case 3: {
-		return;
-	}
+	while (true) {
+		cout << "-------------" << endl;
+		cout << "   BALANCE   " << endl;
+		cout << "-------------" << endl << endl;
+		cout << "1. View all balances" << endl;
+		cout << "2. View one account" << endl;
+		cout << "3. Back to the menu" << endl;
+		int choice = inputControl(1, 3);
+		switch (choice) {
+		case 1: {
+			system("cls");
+			if (accounts.empty()) {
+				cout << "Add an account first" << endl;
+				back();
+				break;
+			}
+			cout << "--------------------" << endl;
+			cout << "    ALL BALANCES    " << endl;
+			cout << "--------------------" << endl << endl;
+
+			for (int i = 0;i < accounts.size();i++) {
+				cout << " " << accounts[i].name << ": " << accounts[i].money << "$";
+				if (accounts[i].money < 0) {
+					cout << " [debt]";
+				}
+				cout << endl;
+			}
+			back();
+			break;
+		}
+		case 2: {
+			system("cls");
+			if (accounts.empty()) {
+				cout << "Add an account first" << endl;
+				back();
+				break;
+			}
+			cout << "What account do you want to see?" << endl;
+			for (int i = 0;i < accounts.size();i++) {
+				cout << i + 1 << ". " << accounts[i].name << endl;
+			}
+			cout << "0. Exit" << endl;
+			int p = inputControl(0, accounts.size());
+			if (p == 0) {
+				system("cls");
+				break;
+			}
+			system("cls");
+			cout << "-----------------" << endl;
+			cout << " ACCOUNT DETAILS " << endl;
+			cout << "-----------------" << endl << endl;
+			cout << " Name:    " << accounts[p - 1].name << endl;
+			cout << " Balance: " << accounts[p - 1].money <<"$"<< endl;
+			cout << " Status:  ";
+			if (accounts[p - 1].money < 0) {
+				cout << "in debt" << endl;
+			}
+			else {
+				cout << "active" << endl;
+			}
+			back();
+			break;
+		}
+		case 3: {
+			system("cls");
+			return;
+		}
+		}
 	}
 }
    
@@ -310,7 +360,7 @@ int main() {
 			break;
 		}
 		case 3: {
-			//balance();
+			balance();
 			break;
 		}
 		case 4: {
