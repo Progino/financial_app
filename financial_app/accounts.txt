@@ -1,2 +1,2 @@
-john;146;
-mark;56;
+john;136;
+mark;134;

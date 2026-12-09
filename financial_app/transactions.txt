@@ -1,2 +1,5 @@
 income;90;work;john;;2026/12/09;
 expense;34;clothes;john;;2026/12/09;
+income;56;gift;john;;2026/12/09;
+income;12;gift;john;;2026/12/09;
+transfer;78;;john;mark;2026/12/09;
