@@ -23,9 +23,12 @@ struct TRANSACTION {
 
 vector<ACCOUNT> accounts;
 vector<TRANSACTION> tra;
+vector<string> categoriesI;
+vector<string> categoriesE;
 
 const string a = "accounts.txt";
 const string t = "transactions.txt";
+const string c = "categories.txt";
 
 int inputControl(int min, int max) {
 	int input;
@@ -161,6 +164,47 @@ void loadTransactions(){
 	file.close();
 }
 
+void saveCategories() {
+	ofstream file(c);
+	if (!file.is_open()) {
+		cout << "Unable to open the file";
+		return;
+	}
+	for (int i = 0;i < categoriesI.size();i++) {
+		file << categoriesI[i] << ";";
+	}
+	file << endl;
+	for (int i = 0;i < categoriesE.size();i++) {
+		file << categoriesE[i] << ";";
+	}
+	file << endl;
+	file.close();
+}
+
+void loadCategories() {
+	ifstream file(c);
+	if (!file.is_open()) {
+		cout << "Unable to open the file";
+		return;
+	}
+	string line;
+	if (getline(file, line)) {
+		stringstream ss(line);
+		string category;
+		while (getline(ss, category,';') && !category.empty()){
+			categoriesI.push_back(category);
+		}
+	}
+	if (getline(file, line)) {
+		stringstream ss(line);
+		string category;
+		while (getline(ss, category, ';') && !category.empty()) {
+			categoriesE.push_back(category);
+		}
+	}
+	file.close();
+}
+
 int menu() {
 	cout << "---------------" << endl;
 	cout << " FINANCIAL APP " << endl;
@@ -287,6 +331,33 @@ void transactions() {
 			int income = inputControl(0, 100000000);
 			n.amount = income;
 			accounts[p - 1].money += income;
+			if (categoriesI.empty()) {
+				cout << "Add a category of income: ";
+				string h;
+				getline(cin, h);
+				categoriesI.push_back(h);
+				n.category = h;
+			}
+			else {
+				cout << endl << "Select the category: ";
+				for (int i = 0;i < categoriesI.size();i++) {
+					cout << i + 1 << ". " << categoriesI[i] << endl;
+				}
+				int b = categoriesI.size() + 1;
+				cout << b << ". Add new category" << endl;
+				int c = inputControl(1,b);
+				if (c != b) {
+					n.category = categoriesI[c - 1];
+				}
+				else {
+					cout << "Add the new category: ";
+					string h;
+					getline(cin, h);
+					categoriesI.push_back(h);
+					n.category = h;
+				}
+			}
+			saveCategories();
 			saveAccounts();
 			cout <<endl<< "Income added succesfully";
 			if (accounts[p - 1].money < 0) {
@@ -323,7 +394,34 @@ void transactions() {
 			int expense = inputControl(0, 1000000);
 			n.amount = expense;
 			accounts[p - 1].money -= expense;
+			if (categoriesE.empty()) {
+				cout << "Add a category of expense: ";
+				string h;
+				getline(cin, h);
+				categoriesE.push_back(h);
+				n.category = h;
+			}
+			else {
+				cout << endl << "Select the category: ";
+				for (int i = 0;i < categoriesE.size();i++) {
+					cout << i + 1 << ". " << categoriesE[i] << endl;
+				}
+				int b = categoriesE.size() + 1;
+				cout << b << ". Add new category" << endl;
+				int c = inputControl(1, b);
+				if (c != b) {
+					n.category = categoriesE[c - 1];
+				}
+				else {
+					cout << "Add the new category: ";
+					string h;
+					getline(cin, h);
+					categoriesE.push_back(h);
+					n.category = h;
+				}
+			}
 			tra.push_back(n);
+			saveCategories();
 			saveAccounts();
 			saveTransactions();
 			cout << endl << "expense subtract succesfully";
@@ -408,6 +506,7 @@ void transactions() {
 			n.type = "transfer";
 			n.amount = amount;
 			n.date = currentDay();
+			n.category = "";
 			tra.push_back(n);
 			saveTransactions();
 			saveAccounts();
@@ -499,6 +598,7 @@ void balance() {
 int main() {
 	loadAccounts();
 	loadTransactions();
+	loadCategories();
 	while (true) {
 		int choice = menu();
 		switch (choice) {

@@ -1,2 +1,2 @@
-mario;90;
-pino;56;
+john;146;
+mark;56;

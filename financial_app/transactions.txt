@@ -1,0 +1,2 @@
+income;90;work;john;;2026/12/09;
+expense;34;clothes;john;;2026/12/09;
