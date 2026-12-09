@@ -605,11 +605,6 @@ void balance() {
 }
    
 void history() {
-	/*1. View recent transactions (Last 10): Mostra gli ultimi 10 movimenti partendo dal più recente.
-• 2. View all transactions: Stampa tutto lo storico formattato (ID | Date | Type | Category | Account | Amount).
-• 3. Filter by Account: Mostra solo i movimenti di un conto specifico.
-• 4. Filter by Category: Mostra solo i movimenti di una categoria specifica.
-• 5. Filter by Month / Year: Confronta i primi 7 caratteri della data (YYYY/MM) per filtrare un singolo mese.*/
 	while (true) {
 		system("cls");
 		cout << "---------------------" << endl;
@@ -632,6 +627,11 @@ void history() {
 			cout << "---------------------------" << endl;
 			cout << " LAST 10 DAYS TRANSACTIONS " << endl;
 			cout << "---------------------------" << endl << endl;
+			if (tra.size() <= 0) {
+				cout << "No transaction saved yet";
+				back();
+				break;
+			}
 			int s = 10;
 			if (tra.size() < 10) {
 				s = tra.size();
@@ -657,16 +657,21 @@ void history() {
 			cout << "------------------" << endl;
 			cout << " ALL TRANSACTIONS " << endl;
 			cout << "------------------" << endl << endl;
+			if (tra.size() <= 0) {
+				cout << "No transaction saved yet";
+				back();
+				break;
+			}
 			for (int i = 0;i < tra.size();i++) {
 				cout << " " << tra[i].date << "  " << tra[i].type;
 				if (tra[i].type == "expense") {
-					cout << "     " << tra[i].account;
+					cout << "       " << tra[i].account;
 				}
 				else if (tra[i].type == "transfer") {
-					cout << " to " << tra[i].toAccount;
+					cout << "  to  " << tra[i].toAccount;
 				}
 				else {
-					cout << "      " << tra[i].category;
+					cout << "        " << tra[i].category;
 				}
 				cout << "  " << tra[i].amount << endl;
 			}
@@ -678,10 +683,25 @@ void history() {
 			cout << "-------------------" << endl;
 			cout << " FILTER BY ACCOUNT " << endl;
 			cout << "-------------------" << endl << endl;
+			if (accounts.size() <= 0) {
+				cout << "Add an account first";
+				back();
+				break;
+			}
+			if (tra.size() <= 0) {
+				cout << "No transaction saved yet" << endl;
+				back();
+				break;
+			}
 			for (int i = 0;i < accounts.size();i++) {
 				cout << i + 1 << ". " << accounts[i].name << endl;
 			}
-			int p = (inputControl(1, accounts.size()) - 1);
+			cout << "0. Exit"<<endl;
+			int p = (inputControl(0, accounts.size()) - 1);
+			if (p == 0) {
+				system("cls");
+				break;
+			}
 			system("cls");
 			cout << "----------------------" << endl;
 			cout << "       " << accounts[p].name << endl;
@@ -691,13 +711,13 @@ void history() {
 				if (tra[i].account == accounts[p].name) {
 					cout << " " << tra[i].date << "  " << tra[i].type;
 					if (tra[i].type == "expense") {
-						cout << "     " << tra[i].category;
+						cout << "       " << tra[i].category;
 					}
 					else if (tra[i].type == "transfer") {
-						cout << " to " << tra[i].toAccount;
+						cout << "  to  " << tra[i].toAccount;
 					}
 					else {
-						cout << "      "<<tra[i].category;
+						cout << "        "<<tra[i].category;
 					}
 					cout << "  " << tra[i].amount << endl;
 				}
@@ -706,11 +726,128 @@ void history() {
 			break;
 		}
 		case 4: {
-
+			while (true) {
+				system("cls");
+				cout << "------------------- " << endl;
+				cout << " FILTER BY CATEGORY " << endl;
+				cout << "------------------- " << endl << endl;
+				if (tra.size() <= 0) {
+					cout << "No transaction saved yet";
+					back();
+					break;
+				}
+				cout << "1. Income" << endl;
+				cout << "2. Expense" << endl;
+				cout << "3. transfer" << endl;
+				cout << "4. Exit" << endl;
+				int p = inputControl(1, 4);
+				if (p == 4) {
+					system("cls");
+					break;
+				}
+				switch (p) {
+				case 1: {
+					system("cls");
+					cout << "-------------" << endl;
+					cout << "   INCOMES   " << endl;
+					cout << "-------------" << endl << endl;
+					for (int i = 0;i < tra.size();i++) {
+						if (tra[i].type == "income") {
+							cout << " " << tra[i].date;
+							cout << "  " << tra[i].account;
+							cout << "  " << tra[i].category;
+							cout << "  " << tra[i].amount << endl;
+						}
+					}
+					back();
+					break;
+				}
+				case 2: {
+					system("cls");
+					cout << "-------------" << endl;
+					cout << "   EXPENSES  " << endl;
+					cout << "-------------" << endl << endl;
+					for (int i = 0;i < tra.size();i++) {
+						if (tra[i].type == "expense") {
+							cout << " " << tra[i].date;
+							cout << "  " << tra[i].account;
+							cout << "  " << tra[i].category;
+							cout << "  " << tra[i].amount << endl;
+						}
+					}
+					back();
+					break;
+				}
+				case 3: {
+					system("cls");
+					cout << "-------------" << endl;
+					cout << "  TRANSFERS  " << endl;
+					cout << "-------------" << endl << endl;
+					for (int i = 0;i < tra.size();i++) {
+						if (tra[i].type == "transfer") {
+							cout << " " << tra[i].date;
+							cout << "  " << tra[i].account;
+							cout << "  to  " << tra[i].toAccount;
+							cout << "  " << tra[i].amount << endl;
+						}
+					}
+					back();
+					break;
+				}
+				}
+			}
 			break;
 		}
 		case 5: {
+			system("cls");
+			cout << "----------------------" << endl;
+			cout << " FILTER BY YEAR/MONTH " << endl;
+			cout << "----------------------" << endl << endl;
+			if (tra.size() <= 0) {
+				cout << "No transaction saved yet" << endl;
+				back();
+				break;
+			}
+			cout << "Year: ";
+			int year = inputControl(1900, 3000);
+			cout << "Month: ";
+			int month = inputControl(1, 12);
+			string y = to_string(year);
+			string m = to_string(month);
+			if (m.length() <= 1) {
+				m.insert(0, 1, '0');
+			}
+			system("cls");
+			cout << "----------------------" << endl;
+			cout << " FILTER BY YEAR/MONTH " << endl;
+			cout << "----------------------" << endl << endl;
+			string date = y + "/" + m;
+			bool found = false;
+			for (int i = 0;i < tra.size();i++) {
+				if (tra[i].date.substr(0, 7) == date) {
+					cout << " " << tra[i].date;
+					cout << "  " << tra[i].account;
+					if (tra[i].type == "income") {
+						cout << "  " << tra[i].type;
+						cout << "        " << tra[i].category;
+					}
+					else if (tra[i].type == "expense") {
+						cout << "  " << tra[i].type;
+						cout << "       " << tra[i].category;
+					}
+					else if (tra[i].type == "transfer") {
+						cout << "  " << tra[i].type;
+						cout << "  to  " << tra[i].toAccount;
 
+					}
+					cout << "  " << tra[i].amount << endl;
+					found = true;
+				}
+			}
+			if (!found) {
+				cout << "No transaction saved for this month" << endl;
+			}
+			back();
 			break;
 		}
 		}
