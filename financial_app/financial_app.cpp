@@ -5,6 +5,7 @@
 #include <fstream>
 #include <sstream>
 #include <ctime>
+#include <iomanip>
 
 using namespace std;
 
@@ -640,12 +641,15 @@ void history() {
 				cout << " " << tra[i].date << "  " << tra[i].type;
 				if (tra[i].type == "expense") {
 					cout << "   " << tra[i].account;
+					cout << "  " << tra[i].category;
 				}	
 				else if (tra[i].type == "transfer") {
+					cout << "  " << tra[i].account;
 					cout << "  " << tra[i].toAccount;
 				}
 				else {
-					cout <<"    " << tra[i].category;
+					cout <<"    " << tra[i].account;
+					cout << "  " << tra[i].category;
 				}
 				cout << "  " << tra[i].amount << endl;
 			}
@@ -665,13 +669,16 @@ void history() {
 			for (int i = 0;i < tra.size();i++) {
 				cout << " " << tra[i].date << "  " << tra[i].type;
 				if (tra[i].type == "expense") {
-					cout << "       " << tra[i].account;
+					cout << "   " << tra[i].account;
+					cout << "  " << tra[i].category;
 				}
 				else if (tra[i].type == "transfer") {
-					cout << "  to  " << tra[i].toAccount;
+					cout << "  " << tra[i].account;
+					cout << "  " << tra[i].toAccount;
 				}
 				else {
-					cout << "        " << tra[i].category;
+					cout << "    " << tra[i].account;
+					cout << "  " << tra[i].category;
 				}
 				cout << "  " << tra[i].amount << endl;
 			}
@@ -996,12 +1003,100 @@ void stats() {
 		}
 		case 2: {
 			system("cls");
-
+			cout << "----------------------" << endl;
+			cout << " SPENDING BY CATEGORY " << endl;
+			cout << "----------------------" << endl << endl;
+			if (categoriesE.empty()) {
+				cout << "Add a category first" << endl;
+				back();
+				return;
+			}
+			if (accounts.empty()) {
+				cout << "Add anaccount first";
+				back();
+				return;
+			}
+			cout << "Which account you want to see?" << endl;
+			for (int i = 0;i < accounts.size();i++) {
+				cout << i + 1 << ". " << accounts[i].name << endl;
+			}
+			cout << "0. Exit" << endl;
+			int p = (inputControl(0, accounts.size()) - 1);
+			if (p == -1) {
+				system("cls");
+				break;
+			}
+			if (tra.empty()) {
+				cout << "No transactions saved yet";
+				back();
+				return;
+			}
+			system("cls");
+			cout << "----------------------" << endl;
+			cout << " SPENDING BY CATEGORY " << endl;
+			cout << "----------------------" << endl << endl;
+			vector <pair<string, int>> names;
+			int tot = 0;
+			for (int i = 0;i < tra.size();i++) {
+				if (tra[i].account == accounts[p].name && tra[i].type == "expense") {
+					bool found = false;
+					tot += tra[i].amount;
+					for (int j = 0;j < names.size();j++) {
+						if (names[j].first == tra[i].category) {
+							names[j].second += tra[i].amount;
+							found = true;
+						}
+					}
+					if (!found) {
+						names.push_back({ tra[i].category,tra[i].amount});
+					}
+				}
+			}
+			for (int i = 0;i < names.size();i++) {
+				double perc = ((double)names[i].second * 100) / tot;
+				cout << " " << names[i].first << ": " << names[i].second << " | " << fixed << setprecision(1) << perc << "%"<< endl;
+			}
+			back();
 			break;
 		}
 		case 3: {
 			system("cls");
-
+			cout << "--------------------" << endl;
+			cout << " 5 LARGEST SPENDING " << endl;
+			cout << "--------------------" << endl << endl;
+			vector <TRANSACTION> t;
+			if (tra.empty()) {
+				cout << "No transactions saved yet" << endl;
+				back();
+				return;
+			}
+			if (accounts.empty()) {
+				cout << "Add an account first" << endl;
+				back();
+				return;
+			}
+			for (int i = 0;i < tra.size();i++) {
+				if (tra[i].type == "expense") {
+					t.push_back(tra[i]);
+				}
+			}
+			for (int i = 0; i < t.size();i++) {
+				for (int j = 0; j < t.size();j++) {
+					if (t[j].amount < t[i].amount) {
+						TRANSACTION m;
+						m = t[j];
+						t[j] = t[i];
+						t[i] = m;
+					}
+				}
+			}
+			for (int i = 0;i < 5;i++) {
+				cout << " " << t[i].date;
+				cout << "  " << t[i].account;
+				cout << "  " << t[i].category;
+				cout << "  " << t[i].amount << endl;
+			}
+			back();
 			break;
 		}
 		}

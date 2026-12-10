@@ -1,2 +1,2 @@
-work;gift;
-clothes;
+Salary;Freelance;Gift;
+Food;Rent;Transport;Entertainment;Bills;
