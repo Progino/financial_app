@@ -3,3 +3,6 @@ expense;34;clothes;john;;2026/12/09;
 income;56;gift;john;;2026/12/09;
 income;12;gift;john;;2026/12/09;
 transfer;78;;john;mark;2026/12/09;
+income;66;work;mark;;2026/12/10;
+expense;3;clothes;mark;;2026/12/10;
+income;45;work;mark;;2026/12/10;

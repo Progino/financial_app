@@ -698,7 +698,7 @@ void history() {
 			}
 			cout << "0. Exit"<<endl;
 			int p = (inputControl(0, accounts.size()) - 1);
-			if (p == 0) {
+			if (p == -1) {
 				system("cls");
 				break;
 			}
@@ -854,6 +854,160 @@ void history() {
 	}
 }
 
+void stats() {
+	while (true) {
+		system("cls");
+		cout << "-----------" << endl;
+		cout << "   STATS   " << endl;
+		cout << "-----------" << endl << endl;
+		cout << "1. General/Monthly summary" << endl;
+		cout << "2. Spending by category" << endl;
+		cout << "3. Top 5 largest spending" << endl;
+		cout << "4. Exit" << endl;
+		int choice = inputControl(1, 4);
+		if (choice == 4) {
+			system("cls");
+			return;
+		}
+		switch (choice) {
+		case 1:{
+			system("cls");
+			cout << "-----------" << endl;
+			cout << "  SUMMARY  " << endl;
+			cout << "-----------" << endl << endl;
+			cout << "1. Month summary" << endl;
+			cout << "2. General summary" << endl;
+			cout << "3. Back" << endl;
+			int p = inputControl(1, 3);
+			if (p == 3) {
+				system("cls");
+				break;
+			}
+			switch (p) {
+			case 1: {
+				system("cls");
+				cout << "-----------------" << endl;
+				cout << "  MONTH SUMMARY  " << endl;
+				cout << "-----------------" << endl << endl;
+				if (accounts.empty()) {
+					cout << "Add an account first" << endl;
+					back();
+					return;
+				}
+				if (tra.size() <= 0) {
+					cout << "No transaction saved yet" << endl;
+					back();
+					break;
+				}
+				cout << "What account do you want to see?" << endl;
+				for (int i = 0;i < accounts.size();i++) {
+					cout << i + 1 << ". " << accounts[i].name << endl;
+				}
+				cout << "0. Exit" << endl;
+				int p = (inputControl(0, accounts.size()) - 1);
+				if (p == -1) {
+					system("cls");
+					break;
+				}
+				string month = currentDay().substr(5,2);
+				int totIncome = 0;
+				int totExpense = 0;
+				int tot = 0;
+				for (int i = 0;i < tra.size();i++) {
+					if (tra[i].account == accounts[p].name) {
+						if (month == tra[i].date.substr(5, 2)) {
+							if (tra[i].type == "transfer") {
+								continue;
+							}
+							else if (tra[i].type == "income") {
+								totIncome += tra[i].amount;
+								tot += tra[i].amount;
+							}
+							else if (tra[i].type == "expense") {
+								totExpense += tra[i].amount;
+								tot -= tra[i].amount;
+							}
+						}
+					}
+				}
+				cout << " Total incomes:  " << totIncome << endl;
+				cout << " Total expenses: " << totExpense << endl;
+				cout << " Net savings:    " << tot<<endl;
+				
+				back();
+				break;
+			}
+			case 2: {
+				system("cls");
+				cout << "-------------------" << endl;
+				cout << "  GENERAL SUMMARY  " << endl;
+				cout << "-------------------" << endl << endl;
+				if (accounts.empty()) {
+					cout << "Add an account first" << endl;
+					back();
+					return;
+				}
+				if (tra.size() <= 0) {
+					cout << "No transaction saved yet" << endl;
+					back();
+					break;
+				}
+				cout << "What account do you want to see?" << endl;
+				for (int i = 0;i < accounts.size();i++) {
+					cout << i + 1 << ". " << accounts[i].name << endl;
+				}
+				cout << "0. Exit" << endl;
+				int p = (inputControl(0, accounts.size()) - 1);
+				if (p == -1) {
+					system("cls");
+					break;
+				}
+				int totIncome = 0;
+				int totExpense = 0;
+				int tot = 0;
+				system("cls");
+				cout << "-------------------" << endl;
+				cout << "  GENERAL SUMMARY  " << endl;
+				cout << "-------------------" << endl << endl;
+				for (int i = 0;i < tra.size();i++) {
+					if (tra[i].account == accounts[p].name) {
+						if (tra[i].type == "transfer") {
+							continue;
+						}
+						else if (tra[i].type == "income") {
+							totIncome += tra[i].amount;
+							tot += tra[i].amount;
+						}
+						else if (tra[i].type == "expense") {
+							totExpense += tra[i].amount;
+							tot -= tra[i].amount;
+						}
+					}
+				}
+				cout << " Total incomes:  " << totIncome << endl;
+				cout << " Total expenses: " << totExpense<<endl;
+				cout << " Net savings:    " << tot << endl;
+				
+				back();
+				break;
+			}
+			}
+			break;
+		}
+		case 2: {
+			system("cls");
+
+			break;
+		}
+		case 3: {
+			system("cls");
+
+			break;
+		}
+		}
+	}
+}
+
 int main() {
 	loadAccounts();
 	loadTransactions();
@@ -878,7 +1032,7 @@ int main() {
 			break;
 		}
 		case 5: {
-			//stats()
+			stats();
 			break;
 		}
 		case 6: {
