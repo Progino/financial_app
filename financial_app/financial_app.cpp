@@ -21,15 +21,21 @@ struct TRANSACTION {
 	string toAccount;
 	string date;
 };
+struct BUDGET {
+	string category;
+	int limit;
+};
 
 vector<ACCOUNT> accounts;
 vector<TRANSACTION> tra;
 vector<string> categoriesI;
 vector<string> categoriesE;
+vector<BUDGET> budgets;
 
 const string a = "accounts.txt";
 const string t = "transactions.txt";
 const string c = "categories.txt";
+const string b = "budgets.txt";
 
 int inputControl(int min, int max) {
 	int input;
@@ -203,6 +209,42 @@ void loadCategories() {
 			categoriesE.push_back(category);
 		}
 	}
+	file.close();
+}
+
+void saveBudgets() {
+	ofstream file(b);
+	if (!file.is_open()) {
+		cout << "Unable to open file"<<endl;
+		return;
+	}
+	for (int i = 0;i < budgets.size();i++) {
+		file << budgets[i].category << ";" << budgets[i].limit << ";"<<endl;
+	}
+
+	file.close();
+}
+
+void loadBudgets() {
+	ifstream file(b);
+	if (!file.is_open()) {
+		cout << "Unable to open file" << endl;
+		return;
+	}
+	string line;
+	while (getline(file, line)) {
+		if (line.empty()) continue;
+		stringstream ss(line);
+		string category;
+		string limit;
+		getline(ss, category, ';');
+		getline(ss, limit, ';');
+		BUDGET b;
+		b.category = category;
+		b.limit = stoi(limit);
+		budgets.push_back(b);
+	}
+
 	file.close();
 }
 
@@ -1103,10 +1145,193 @@ void stats() {
 	}
 }
 
+void goals() {
+	while (true) {
+		system("cls");
+		cout << "------------------" << endl;
+		cout << " BUDGET AND GOALS " << endl;
+		cout << "------------------" << endl << endl;
+		cout << "1. Budget status" << endl;
+		cout << "2. Set/update budget" << endl;
+		cout << "3. View goals" << endl;
+		cout << "4. Create goal" << endl;
+		cout << "5. Contribute to goal" << endl;
+		cout << "6. Exit" << endl;
+		int choice = inputControl(1, 6);
+		if (choice == 6) {
+			system("cls");
+			break;
+		}
+		switch (choice) {
+		case 1: {
+			system("cls");
+			cout << "--------------" << endl;
+			cout << "    BUDGET    " << endl;
+			cout << "--------------" << endl << endl;
+
+			string month = currentDay().substr(5, 2);
+
+			if (budgets.empty()) {
+				cout << "Set the budget first";
+				back();
+				break;
+			}
+			cout << "category  |  limit  |  spent  |  reamin" << endl<<endl<<endl;
+			for (int i = 0;i < budgets.size();i++) {
+				cout << budgets[i].category<<" : "<<budgets[i].limit<<"$" << " | ";
+				int spent = 0;
+				for (int j = 0;j < tra.size();j++) {
+					if (tra[j].category == budgets[i].category && tra[j].type == "expense" && tra[j].date.substr(5,2) == month) {
+						spent += tra[j].amount;
+					}
+				}
+				cout << spent << "$" << " | " << budgets[i].limit - spent << "$";
+				if ((budgets[i].limit - spent)< 0) {
+					cout << "   You went over budget" << endl;
+				}
+				else {
+					cout << endl;
+				}
+			}
+			back();
+			break;
+		}
+		case 2: {
+			system("cls");
+			cout << "-------------------" << endl;
+			cout << " SET/UPDATE BUDGET " << endl;
+			cout << "-------------------" << endl << endl;
+			int set;
+			if (!budgets.empty()) {
+				cout << "1. Add budget" << endl;
+				cout << "2. Modify budget" << endl;
+				cout << "3. Exit" << endl;
+				set = inputControl(1, 3);
+				if (set == 3) {
+					system("cls");
+					break;
+				}
+			}
+			else {
+				set = 1;
+			}
+			if(set == 1){
+				system("cls");
+				cout << "-------------------" << endl;
+				cout << "     ADD BUDGET    " << endl;
+				cout << "-------------------" << endl << endl;
+				if (categoriesE.empty()) {
+					cout << "Add a category first";
+					back();
+					break;
+				}
+				bool out = false;
+				int p;
+				while (true) {
+					cout << "For what category you want to set the budget" << endl;
+					for (int i = 0;i < categoriesE.size();i++) {
+						cout << i + 1 << ". " << categoriesE[i] << endl;
+					}
+					cout << "0. back" << endl;
+					p = inputControl(0, categoriesE.size()) - 1;
+					if (p == -1) {
+						system("cls");
+						out = true;
+						break;
+					}
+					bool found = false;
+					for (int i = 0;i < budgets.size();i++) {
+						if (budgets[i].category == categoriesE[p]) {
+							found = true;
+							break;
+						}
+					}
+					if (!found) {
+						break;
+					}
+					else {
+						cout << "Category already in use" << endl;
+						back();
+						cout << "-------------------" << endl;
+						cout << "     ADD BUDGET    " << endl;
+						cout << "-------------------" << endl << endl;
+						continue;
+					}
+				}
+				if (out) {
+					break;
+				}
+				BUDGET b;
+				b.category = categoriesE[p];
+				cout << endl << "What's the monthly budget for this category?" << endl;
+				int l = inputControl(0, 10000000);
+				b.limit = l;
+				budgets.push_back(b);
+				saveBudgets();
+				cout << endl <<"Budget setted up succesfully";
+				back();
+				break;
+			}
+			else if (set == 2) {
+				system("cls");
+				cout << "-------------------" << endl;
+				cout << "   UPDATE BUDGET   " << endl;
+				cout << "-------------------" << endl << endl;
+				cout << "Which budget you want to modify?" << endl;
+				for (int i = 0;i < budgets.size(); i++) {
+					cout << i + 1 << ". " << budgets[i].category << endl;
+				}
+				cout << "0. Back" << endl;
+				int p = inputControl(0, budgets.size()) - 1;
+				if (p == -1) {
+					system("cls");
+					break;
+				}
+				system("cls");
+				cout << "-------------------" << endl;
+				cout << "   UPDATE BUDGET   " << endl;
+				cout << "-------------------" << endl << endl;
+				cout << "What's the new limit(0 to delete budget)" << endl;
+				cout << "Previously: " << budgets[p].limit << "$"<<endl;
+				int l = inputControl(0, 10000000);
+				if (l == 0) {
+					budgets.erase(budgets.begin() + p);
+					saveBudgets();
+					cout << "Budget updated succcesfully";
+					back();
+					break;
+				}
+				budgets[p].limit = l;
+				saveBudgets();
+				cout << "Budget updated succcesfully";
+				back();
+				break;
+			}
+			break;
+		}
+		case 3: {
+
+			break;
+		}
+		case 4: {
+
+			break;
+		}
+		case 5: {
+
+			break;
+		}
+		}
+
+
+	}
+}
+
 int main() {
 	loadAccounts();
 	loadTransactions();
 	loadCategories();
+	loadBudgets();
 	while (true) {
 		int choice = menu();
 		switch (choice) {
@@ -1131,7 +1356,7 @@ int main() {
 			break;
 		}
 		case 6: {
-			//goals()
+			goals();
 			break;
 		}
 		case 7: {

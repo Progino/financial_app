@@ -1,0 +1,2 @@
+Entertainment;60;
+Food;10;
