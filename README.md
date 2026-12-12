@@ -1,8 +1,9 @@
 # financial_app
 
 ## Set up
-download the zip, extract it(make sure every file is in the same folder), and open the .exe file.
-In the .txt files I have already filled them with example so you can see how it works. When you want to start using it for yourself delete everything in the .txxt files , but don't delete the files.
+download the zip, extract it(make sure every file is in the same folder), and open the .exe file.\
+In the .txt files I have already filled them with example so you can see how it works. When you want to start using it for yourself delete everything in the .txxt files , but don't delete the files.\
+To navigate trhough the program there is a number system, so you have to press the number correleted with the action near the number, then press enter.
 
 ## Program
 In this programm you can find everything you need to keep track of everything related to money.
@@ -50,3 +51,8 @@ Also you  can add goals for example summer  vacation 500$.
 here you can keep track of debit with other or credits.
 
 <img width="385" height="157" alt="Screenshot (35)" src="https://github.com/user-attachments/assets/89d49e6d-2252-42de-becb-d0ba5d636ccd" />
+
+## Conclusion
+Made this program so everyone (including myself) can keeptrack of their money without having everything left and right.\
+Used visual studio community 2026.
+
