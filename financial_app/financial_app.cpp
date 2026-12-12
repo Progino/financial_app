@@ -774,7 +774,7 @@ void history() {
 			if (tra.size() < 10) {
 				s = tra.size();
 			}
-			for (int i = 0;i < s;i++) {
+			for (int i = (tra.size() - 1);i >= tra.size() - s;i--) {
 				cout << " " << tra[i].date << "  " << tra[i].type;
 				if (tra[i].type == "expense") {
 					cout << "   " << tra[i].account;
