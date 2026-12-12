@@ -2,6 +2,7 @@
 
 ## Set up
 download the zip, extract it(make sure every file is in the same folder), and open the .exe file.
+In the .txt files I have already filled them with example so you can see how it works. When you want to start using it for yourself delete everything in the .txxt files , but don't delete the files.
 
 ## Program
 In this programm you can find everything you need to keep track of everything related to money.
