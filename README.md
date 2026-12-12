@@ -25,12 +25,12 @@ Here you can simply view the balance of one fo your account or all togheter.
 <img width="442" height="148" alt="Screenshot (31)" src="https://github.com/user-attachments/assets/3cc126f4-bc23-4e07-853d-792f334abbe3" />
 
 ## Transaction history 
-Here you can do a lot of things:/
-last ten transactions/
-all transactions/
-by account/
-by category/
-by month/
+Here you can do a lot of things:\
+last ten transactions\
+all transactions\
+by account\
+by category\
+by month\
 
 <img width="495" height="202" alt="Screenshot (32)" src="https://github.com/user-attachments/assets/cf9fbe3b-ca78-4ec3-9da8-409a0280b1ee" />
 
