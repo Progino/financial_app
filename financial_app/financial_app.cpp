@@ -25,17 +25,24 @@ struct BUDGET {
 	string category;
 	int limit;
 };
+struct GOAL {
+	string name;
+	int final;
+	int accumulated = 0;
+};
 
 vector<ACCOUNT> accounts;
 vector<TRANSACTION> tra;
 vector<string> categoriesI;
 vector<string> categoriesE;
 vector<BUDGET> budgets;
+vector<GOAL> goals;
 
 const string a = "accounts.txt";
 const string t = "transactions.txt";
 const string c = "categories.txt";
 const string b = "budgets.txt";
+const string g = "goals.txt";
 
 int inputControl(int min, int max) {
 	int input;
@@ -245,6 +252,44 @@ void loadBudgets() {
 		budgets.push_back(b);
 	}
 
+	file.close();
+}
+
+void saveGoals() {
+	ofstream file(g);
+	if (!file.is_open()) {
+		cout << "Unable to open the file" << endl;
+		return;
+	}
+	for (int i = 0;i < goals.size();i++) {
+		file << goals[i].name << ";" << goals[i].final << ";" << goals[i].accumulated << ";" << endl;
+	}
+	file.close();
+}
+
+void loadGoals() {
+	ifstream file(g);
+	if (!file.is_open()) {
+		cout << "Unable to open the file" << endl;
+		return;
+	}
+
+	string line;
+	while (getline(file, line)) {
+		if (line.empty()) continue;
+		stringstream ss(line);
+		string name;
+		string limit;
+		string accumulated;
+		getline(ss, name, ';');
+		getline(ss, limit, ';');
+		getline(ss, accumulated, ';');
+		GOAL g;
+		g.name = name;
+		g.final = stoi(limit);
+		g.accumulated = stoi(accumulated);
+		goals.push_back(g);
+	}
 	file.close();
 }
 
@@ -1145,7 +1190,7 @@ void stats() {
 	}
 }
 
-void goals() {
+void bag() {
 	while (true) {
 		system("cls");
 		cout << "------------------" << endl;
@@ -1154,7 +1199,7 @@ void goals() {
 		cout << "1. Budget status" << endl;
 		cout << "2. Set/update budget" << endl;
 		cout << "3. View goals" << endl;
-		cout << "4. Create goal" << endl;
+		cout << "4. Add goal" << endl;
 		cout << "5. Contribute to goal" << endl;
 		cout << "6. Exit" << endl;
 		int choice = inputControl(1, 6);
@@ -1310,20 +1355,128 @@ void goals() {
 			break;
 		}
 		case 3: {
-
+			system("cls");
+			cout << "--------------" << endl;
+			cout << "     GOALS    " << endl;
+			cout << "--------------" << endl<<endl;
+			if (goals.empty()) {
+				cout << "Add a goal first";
+				back();
+				break;
+			}
+			for (int i = 0;i < goals.size();i++) {
+				cout << goals[i].name << " | " << goals[i].final<<"$" << " | " << goals[i].accumulated<<"$" << " | " << (goals[i].accumulated * 100) / goals[i].final << "%" << endl;
+			}
+			back();
 			break;
 		}
 		case 4: {
+			string name;
+			while (true) {
+				system("cls");
+				cout << "---------------" << endl;
+				cout << "    ADD GOAL   " << endl;
+				cout << "---------------" << endl << endl;
+				cout << "Insert the name of the goal" << endl;
+				getline(cin, name);
+				bool found = false;
+				for (int i = 0; i < goals.size();i++) {
+					if (name == goals[i].name) {
+						cout << endl << "Name already in use";
+						back();
+						found = true;
+						break;
+					}
+				}
+				if (found) continue;
+				else break;
+			}
 
+			cout << endl <<"Insert the money to reach: ";
+			int limit = inputControl(1, 10000000);
+			GOAL g;
+			g.name = name;
+			g.final = limit;
+			goals.push_back(g);
+			saveGoals();
+			cout <<endl<< "Goal added succesfully";
+			back();
 			break;
 		}
 		case 5: {
-
+			system("cls");
+			cout << "----------------------" << endl;
+			cout << " CONTRIBUTE TO A GOAL " << endl;
+			cout << "----------------------" << endl << endl;
+			if (goals.empty()) {
+				cout << "Add a goal first";
+				back();
+				break;
+			}
+			cout << "What goal you want to contibute to?" << endl << endl;
+			for (int i = 0;i < goals.size();i++) {
+				cout << i + 1<<". " << goals[i].name << endl;
+			}
+			cout << "0. Exit" << endl;
+			int g = inputControl(0, goals.size()) - 1;
+			if (g == -1) {
+				system("cls");
+				break;
+			}
+			system("cls");
+			cout << "----------------------" << endl;
+			cout << " CONTRIBUTE TO A GOAL " << endl;
+			cout << "----------------------" << endl << endl;
+			cout << "Goal:        " << goals[g].final << "$" << endl;
+			cout << "Accumulated: " << goals[g].accumulated<< "$" << endl << endl;
+			cout << "How much you want to add?" << endl;
+			int m = inputControl(1, 10000000);
+			if (accounts.empty()) {
+				cout << "Add an account first";
+				back();
+				break;
+			}
+			int p;
+			while (true) {
+				cout << "From which account you want to contribute?" << endl;
+				for (int i = 0;i < accounts.size();i++) {
+					cout << i + 1<<". " << accounts[i].name << endl;
+				}
+				p = inputControl(1, accounts.size()) - 1;
+				if (accounts[p].money < m) {
+					cout << "Not enough money in this account" << endl << endl;
+					continue;
+				}
+				break;
+			}
+			TRANSACTION t;
+			t.account = accounts[p].name;
+			t.date = currentDay();
+			t.amount = m;
+			t.category = "";
+			t.type = "transfer";
+			t.toAccount = "Goal";
+			tra.push_back(t);
+			saveTransactions();
+			goals[g].accumulated += m;
+			accounts[p].money -= m;
+			saveAccounts();
+			if (goals[g].final <= goals[g].accumulated) {
+				cout << endl << "YOU REACHED YOUR GOAL" << endl;
+				goals.erase(goals.begin() + g);
+				saveGoals();
+				back();
+				break;
+			}
+			else {
+				cout << "Goal updated succesfully" << endl;
+				saveGoals();
+				back();
+				break;
+			}
 			break;
 		}
 		}
-
-
 	}
 }
 
@@ -1332,6 +1485,7 @@ int main() {
 	loadTransactions();
 	loadCategories();
 	loadBudgets();
+	loadGoals();
 	while (true) {
 		int choice = menu();
 		switch (choice) {
@@ -1356,7 +1510,7 @@ int main() {
 			break;
 		}
 		case 6: {
-			goals();
+			bag();
 			break;
 		}
 		case 7: {
