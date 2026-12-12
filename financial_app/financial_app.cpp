@@ -30,6 +30,12 @@ struct GOAL {
 	int final;
 	int accumulated = 0;
 };
+struct DEBT {
+	string name;
+	string person;
+	int amount;
+	string type;
+};
 
 vector<ACCOUNT> accounts;
 vector<TRANSACTION> tra;
@@ -37,12 +43,14 @@ vector<string> categoriesI;
 vector<string> categoriesE;
 vector<BUDGET> budgets;
 vector<GOAL> goals;
+vector<DEBT> debts;
 
 const string a = "accounts.txt";
 const string t = "transactions.txt";
 const string c = "categories.txt";
 const string b = "budgets.txt";
 const string g = "goals.txt";
+const string d = "debts.txt";
 
 int inputControl(int min, int max) {
 	int input;
@@ -293,6 +301,47 @@ void loadGoals() {
 	file.close();
 }
 
+void saveDebts() {
+	ofstream file(d);
+	if (!file.is_open()) {
+		cout << "Unable to open the file" << endl;
+		return;
+	}
+	for (int i = 0; i < debts.size();i++) {
+		file << debts[i].name << ";" << debts[i].person << ";" <<debts[i].type << ";" << debts[i].amount << ";" << endl;
+	}
+	file.close();
+}
+
+void loadDebts() {
+	ifstream file(d);
+	if (!file.is_open()) {
+		cout << "Unable to open the file" << endl;
+		return;
+	}
+
+	string line;
+	while (getline(file, line)) {
+		if (line.empty()) continue;
+		stringstream ss(line);
+		string name;
+		string pearson;
+		string type;
+		string amount;
+		getline(ss, name, ';');
+		getline(ss, pearson, ';');
+		getline(ss, type, ';');
+		getline(ss, amount, ';');
+		DEBT d;
+		d.name = name;
+		d.person = pearson;
+		d.type = type;
+		d.amount = stoi(amount);
+		debts.push_back(d);
+	}
+	file.close();
+}
+
 int menu() {
 	cout << "---------------" << endl;
 	cout << " FINANCIAL APP " << endl;
@@ -303,8 +352,9 @@ int menu() {
 	cout << "4. Transaction history" << endl;
 	cout << "5. View stats" << endl;
 	cout << "6. Budget and goals" << endl;
-	cout << "7. Exit" << endl;
-	int choice = inputControl(1, 7);
+	cout << "7. Debt and split bills" << endl;
+	cout << "8. Exit" << endl;
+	int choice = inputControl(1, 8);
 	return choice;
 }
 
@@ -1480,12 +1530,328 @@ void bag() {
 	}
 }
 
+void debt() {
+	while (true) {
+		system("cls");
+		cout << "---------------" << endl;
+		cout << " DEBTS/CREDITS " << endl;
+		cout << "---------------" << endl << endl;
+		if (accounts.empty()) {
+			cout << "Add an account first" << endl;
+			back();
+			return;
+		}
+		cout << "1. View debts/credits" << endl;
+		cout << "2. Add debt/credit" << endl;
+		cout << "3. Close debt/credit" << endl;
+		cout << "4. Exit" << endl;
+		int choice = inputControl(1, 4);
+		if (choice == 4) {
+			system("cls");
+			return;
+		}
+		switch (choice) {
+		case 1: {
+			while (true) {
+				system("cls");
+				cout << "---------------" << endl;
+				cout << " DEBTS/CREDITS " << endl;
+				cout << "---------------" << endl << endl;
+				cout << "1. Debts " << endl;
+				cout << "2. Credits" << endl;
+				cout << "3. Back" << endl;
+				int p = inputControl(1, 3);
+				if (p == 3) {
+					system("cls");
+					break;
+				}
+				switch (p) {
+				case 1: {
+					system("cls");
+					cout << "-------------" << endl;
+					cout << "    DEBTS    " << endl;
+					cout << "-------------" << endl << endl;
+					bool found = false;
+					for (int i = 0;i < debts.size();i++) {
+						if (debts[i].type == "debt") {
+							found = true;
+							cout << debts[i].name << " to " << debts[i].person << " | " << debts[i].amount << "$" << endl;
+						}
+					}
+					if (!found) {
+						cout << "Add a debt first";
+						back();
+						continue;
+					}
+					back();
+					break;
+				}
+				case 2: {
+					system("cls");
+					cout << "--------------" << endl;
+					cout << "    CREDIT    " << endl;
+					cout << "--------------" << endl << endl;
+					bool found = false;
+					for (int i = 0;i < debts.size();i++) {
+						if (debts[i].type == "credit") {
+							found = true;
+							cout << debts[i].name << "  " << debts[i].person << " to you " << " | " << debts[i].amount << "$" << endl;
+						}
+					}
+					if (!found) {
+						cout << "Add a credit first";
+						back();
+						continue;
+					}
+					back();
+					break;
+				}
+				}
+			}
+			break;
+		}
+		case 2: {
+			system("cls");
+			cout << "------------------" << endl;
+			cout << " ADD DEBTS/CREDIT " << endl;
+			cout << "------------------" << endl << endl;
+			cout << "1. Debt" << endl;
+			cout << "2. Credit" << endl;
+			cout << "3. Back" << endl;
+			int p = inputControl(1, 3);
+			if (p == 3) {
+				system("cls");
+				break;
+			}
+			switch (p) {
+			case 1: {
+				system("cls");
+				cout << "--------------" << endl;
+				cout << "   ADD DEBT   " << endl;
+				cout << "--------------" << endl << endl;
+				string name;
+				while (true) {
+					cout << "Insert the name of the debt" << endl;
+					getline(cin, name);
+					bool found = false;
+					for (int i = 0;i < debts.size();i++) {
+						if (debts[i].type == "debt" && debts[i].name == name) {
+							found = true;
+							cout << "Name already in use" << endl;
+							break;
+						}
+					}
+					if (found) {
+						continue;
+					}
+					break;
+				}
+				cout << "Who do you have to pay it to?" << endl;
+				string pearson;
+				getline(cin, pearson);
+				cout << "How much do you have to pay?" << endl;
+				int amount = inputControl(1, 10000000);
+				DEBT d;
+				d.name = name;
+				d.person = pearson;
+				d.amount = amount;
+				d.type = "debt";
+				debts.push_back(d);
+				saveDebts();
+				cout << "Debt added succesfully";
+				back();
+				break;
+			}
+			case 2 : {
+				system("cls");
+				cout << "--------------" << endl;
+				cout << "  ADD CREDIT  " << endl;
+				cout << "--------------" << endl << endl;
+				string name;
+				while (true) {
+					cout << "Insert the name of the credit" << endl;
+					getline(cin, name);
+					bool found = false;
+					for (int i = 0;i < debts.size();i++) {
+						if (debts[i].type == "credit" && debts[i].name == name) {
+							found = true;
+							cout << "Name already in use" << endl;
+							break;
+						}
+					}
+					if (found) {
+						continue;
+					}
+					break;
+				}
+				string pearson;
+				cout <<endl<< "Who needs to pay you?" << endl;
+				getline(cin, pearson);
+				cout << endl<<"How much do they have to pay you?" << endl;
+				int amount = inputControl(1, 10000000);
+				DEBT d;
+				d.name = name;
+				d.person = pearson;
+				d.amount = amount;
+				d.type = "credit";
+				debts.push_back(d);
+				saveDebts();
+				cout << "credit added succesfully";
+				back();
+				break;
+			}
+			}
+			break;
+		}
+		case 3: {
+			while (true) {
+				system("cls");
+				cout << "-------------------" << endl;
+				cout << " CLOSE DEBT/CREDIT " << endl;
+				cout << "-------------------" << endl << endl;
+				cout << "1. Debt" << endl;
+				cout << "2. Credit" << endl;
+				cout << "3. Back" << endl;
+				int p = inputControl(1, 3);
+				if (p == 3) {
+					system("cls");
+					break;
+				}
+				switch (p) {
+				case 1: {
+					system("cls");
+					cout << "----------------" << endl;
+					cout << "   CLOSE DEBT   " << endl;
+					cout << "----------------" << endl << endl;
+					bool found = false;
+					for (int i = 0;i < debts.size();i++) {
+						if (debts[i].type == "debt") {
+							found = true;
+							break;
+						}
+					}
+					if (!found) {
+						cout << "Add a debt first";
+						back();
+						continue;
+					}
+					vector<DEBT> real;
+					for (int i = 0;i < debts.size();i++) {
+						if (debts[i].type == "debt") {
+							real.push_back(debts[i]);
+						}
+					}
+					for (int i = 0;i < real.size();i++) {
+						cout << i + 1 << ". " << real[i].name << endl;
+					}
+					cout << "0. Exit" << endl;
+					int choice = inputControl(0, real.size()) - 1;
+					if (choice == -1) {
+						system("cls");
+						break;
+					}
+					cout << endl <<"What account pays?" << endl;
+					for (int i = 0; i < accounts.size();i++) {
+						cout << i + 1 << ". " << accounts[i].name << endl;
+					}
+					int a = inputControl(1, accounts.size()) - 1;
+					TRANSACTION t;
+					t.account = accounts[a].name;
+					t.amount = real[choice].amount;
+					t.type = "transfer";
+					t.toAccount = real[choice].name;
+					t.date = currentDay();
+					t.category = "";
+					accounts[a].money -= real[choice].amount;
+					for (int i = 0; i < debts.size(); i++) {
+						if (debts[i].type == "debt" && debts[i].name == real[choice].name) {
+							debts.erase(debts.begin() + i);
+							break;
+						}
+					}
+					tra.push_back(t);
+					saveAccounts();
+					saveTransactions();
+					saveDebts();
+					cout << endl << "Debit closed succesfully";
+					back();
+					break;
+				}
+				case 2: {
+					system("cls");
+					cout << "----------------" << endl;
+					cout << "  CLOSE CREDIT  " << endl;
+					cout << "----------------" << endl << endl;
+					bool found = false;
+					for (int i = 0;i < debts.size();i++) {
+						if (debts[i].type == "credit") {
+							found = true;
+							break;
+						}
+					}
+					if (!found) {
+						cout << "Add a credit first";
+						back();
+						continue;
+					}
+					vector<DEBT> real;
+					for (int i = 0;i < debts.size();i++) {
+						if (debts[i].type == "credit") {
+							real.push_back(debts[i]);
+						}
+					}
+					for (int i = 0;i < real.size();i++) {
+						cout << i + 1 << ". " << real[i].name << endl;
+					}
+					cout << "0. Exit" << endl;
+					int choice = inputControl(0, real.size()) - 1;
+					if (choice == -1) {
+						system("cls");
+						break;
+					}
+					cout << endl << "What account get paid?" << endl;
+					for (int i = 0; i < accounts.size();i++) {
+						cout << i + 1 << ". " << accounts[i].name << endl;
+					}
+					int a = inputControl(1, accounts.size()) - 1;
+					TRANSACTION t;
+					t.account = accounts[a].name;
+					t.amount = real[choice].amount;
+					t.type = "income";
+					t.toAccount = "";
+					t.date = currentDay();
+					t.category = "credit";
+					accounts[a].money += real[choice].amount;
+					for (int i = 0; i < debts.size(); i++) {
+						if (debts[i].type == "credit" && debts[i].name == real[choice].name) {
+							debts.erase(debts.begin() + i);
+							break;
+						}
+					}
+					tra.push_back(t);
+					saveAccounts();
+					saveTransactions();
+					saveDebts();
+					cout << endl << "Credit closed succesfully";
+					back();
+					break;
+				}
+				}
+				break;
+			}
+			break;
+		}
+		}
+	}
+}
+
 int main() {
 	loadAccounts();
 	loadTransactions();
 	loadCategories();
 	loadBudgets();
 	loadGoals();
+	loadDebts();
 	while (true) {
 		int choice = menu();
 		switch (choice) {
@@ -1514,6 +1880,10 @@ int main() {
 			break;
 		}
 		case 7: {
+			debt();
+			break;
+		}
+		case 8: {
 			return 0;
 		}
 		}
