@@ -342,6 +342,27 @@ void loadDebts() {
 	file.close();
 }
 
+int selectAccount(string prompt = "select an account: ") {
+	if (accounts.empty()) {
+		cout << "Add an account first";
+		back();
+		return -1;
+	}
+	cout << prompt<<endl<<endl;
+	for (int i = 1;i <= accounts.size();i++) {
+		cout << i << ". " << accounts[i - 1].name << endl;
+	}
+	cout << "0. Exit" << endl;
+	int p = inputControl(0, accounts.size()) - 1;
+	if (p == -1) {
+		system("cls");
+		return - 1;
+	}
+	else {
+		return p;
+	}
+}
+
 int menu() {
 	cout << "---------------" << endl;
 	cout << " FINANCIAL APP " << endl;
@@ -358,7 +379,7 @@ int menu() {
 	return choice;
 }
 
-void servers() {
+void manageAccounts() {
 	system("cls");
 	while (true) {
 		cout << "------------" << endl;
@@ -395,29 +416,17 @@ void servers() {
 			a.money = inputControl(0, 1000000);
 			accounts.push_back(a);
 			saveAccounts();
-			cout << endl << "Account added succesfully";
+			cout << endl << "Account added successfully";
 			back();
 			break;
 		}
 		case 2: {
 			system("cls");
-			if (accounts.empty()) {
-				cout << "No accounts to delete" << endl;
-				back();
+			int p = selectAccount("Which account you want to delete?");
+			if (p == -1) {
 				break;
 			}
-			cout << "What account you want to delete?" << endl<<endl;
-			string name;
-			for (int i = 1;i <= accounts.size();i++) {
-				cout << i <<". "<< accounts[i-1].name <<endl;
-			}
-			cout << "0. Exit" << endl;
-			int p = inputControl(0, accounts.size());
-			if (p == 0) {
-				system("cls");
-				break;
-			}
-			accounts.erase(accounts.begin() + (p-1));
+			accounts.erase(accounts.begin() + p);
 			saveAccounts();
 			cout << endl<<"Account deleted successfully";
 			back();
@@ -500,7 +509,7 @@ void transactions() {
 			}
 			saveCategories();
 			saveAccounts();
-			cout <<endl<< "Income added succesfully";
+			cout <<endl<< "Income added successfully";
 			if (accounts[p - 1].money < 0) {
 				cout << endl << "You are in debt of " << (0 - accounts[p - 1].money) << "$" << endl;
 			}
@@ -568,7 +577,7 @@ void transactions() {
 			saveCategories();
 			saveAccounts();
 			saveTransactions();
-			cout << endl << "expense subtract succesfully";
+			cout << endl << "expense subtracted successfully";
 			if (accounts[p - 1].money < 0) {
 				cout <<endl << "You are in debt of " << (0 - accounts[p - 1].money) << "$" << endl;
 			}
@@ -592,32 +601,26 @@ void transactions() {
 					exit = true;
 					break;
 				}
-				cout << "From which account you want to trasfer the money?" << endl << endl;
-				for (int i = 0;i < accounts.size();i++) {
-					cout << (i + 1) << ". " << accounts[i].name << endl;
-				}
-				cout << "0. Exit" << endl;
-				int p = inputControl(0, accounts.size());
-				if (p == 0) {
-					system("cls");
+				int p = selectAccount("From which do account you want to transfer the money?");
+				if (p == -1){
 					exit = true;
 					break;
 				}
-				firstAccount = p - 1;
-				if (accounts[firstAccount].money < 0) {
+				if (accounts[p].money < 0) {
 					cout << "You can't transfer money from an account in debit" << endl;
 					continue;
 				}
-				if (accounts[firstAccount].money == 0) {
+				if (accounts[p].money == 0) {
 					cout << "You can't transfer money from an empty account" << endl;
 					continue;
 				}
+				firstAccount = p;
 				break;
 			}
 			if (exit) {
 				break;
 			}
-			cout << "To which account you want to tranfer the money?" << endl << endl;
+			cout << "To which account you want to transfer the money?" << endl << endl;
 			int a = 1;
 			for (int i = 0;i < accounts.size();i++) {
 				if (i != firstAccount) {
@@ -641,7 +644,7 @@ void transactions() {
 				cout << "How much you want to transfer?" << endl;
 				amount = inputControl(0, 10000000);
 				if (amount > accounts[firstAccount].money) {
-					cout << "There aren't enough money to transfer" << endl;
+					cout << "There isn't enough money to transfer" << endl;
 					continue;
 				}
 				break;
@@ -657,7 +660,7 @@ void transactions() {
 			tra.push_back(n);
 			saveTransactions();
 			saveAccounts();
-			cout << endl << "Transerred the money succesfully";
+			cout << endl << "Transferred the money succesfully";
 			back();
 			break;
 		}
@@ -682,14 +685,14 @@ void balance() {
 		switch (choice) {
 		case 1: {
 			system("cls");
+			cout << "--------------------" << endl;
+			cout << "    ALL BALANCES    " << endl;
+			cout << "--------------------" << endl << endl;
 			if (accounts.empty()) {
 				cout << "Add an account first" << endl;
 				back();
 				break;
 			}
-			cout << "--------------------" << endl;
-			cout << "    ALL BALANCES    " << endl;
-			cout << "--------------------" << endl << endl;
 
 			for (int i = 0;i < accounts.size();i++) {
 				cout << " " << accounts[i].name << ": " << accounts[i].money << "$";
@@ -708,24 +711,18 @@ void balance() {
 				back();
 				break;
 			}
-			cout << "What account do you want to see?" << endl;
-			for (int i = 0;i < accounts.size();i++) {
-				cout << i + 1 << ". " << accounts[i].name << endl;
-			}
-			cout << "0. Exit" << endl;
-			int p = inputControl(0, accounts.size());
-			if (p == 0) {
-				system("cls");
+			int p = selectAccount("What account do you want to see ? ");
+			if (p == -1) {
 				break;
 			}
 			system("cls");
 			cout << "-----------------" << endl;
 			cout << " ACCOUNT DETAILS " << endl;
 			cout << "-----------------" << endl << endl;
-			cout << " Name:    " << accounts[p - 1].name << endl;
-			cout << " Balance: " << accounts[p - 1].money <<"$"<< endl;
+			cout << " Name:    " << accounts[p].name << endl;
+			cout << " Balance: " << accounts[p].money <<"$"<< endl;
 			cout << " Status:  ";
-			if (accounts[p - 1].money < 0) {
+			if (accounts[p].money < 0) {
 				cout << "in debt" << endl;
 			}
 			else {
@@ -753,7 +750,7 @@ void history() {
 		cout << "3. Filter by account" << endl;
 		cout << "4. Filter by category" << endl;
 		cout << "5. Filter by month/year" << endl;
-		cout << "6. Exit" << endl;
+		cout << "6. Back to the menu" << endl;
 		int choice = inputControl(1, 6);
 		if (choice == 6) {
 			system("cls");
@@ -763,7 +760,7 @@ void history() {
 		case 1: {
 			system("cls");
 			cout << "---------------------------" << endl;
-			cout << " LAST 10 DAYS TRANSACTIONS " << endl;
+			cout << " LAST 10 TRANSACTIONS " << endl;
 			cout << "---------------------------" << endl << endl;
 			if (tra.size() <= 0) {
 				cout << "No transaction saved yet";
@@ -827,23 +824,13 @@ void history() {
 			cout << "-------------------" << endl;
 			cout << " FILTER BY ACCOUNT " << endl;
 			cout << "-------------------" << endl << endl;
-			if (accounts.size() <= 0) {
-				cout << "Add an account first";
-				back();
-				break;
-			}
 			if (tra.size() <= 0) {
 				cout << "No transaction saved yet" << endl;
 				back();
 				break;
 			}
-			for (int i = 0;i < accounts.size();i++) {
-				cout << i + 1 << ". " << accounts[i].name << endl;
-			}
-			cout << "0. Exit"<<endl;
-			int p = (inputControl(0, accounts.size()) - 1);
+			int p = selectAccount();
 			if (p == -1) {
-				system("cls");
 				break;
 			}
 			system("cls");
@@ -882,7 +869,7 @@ void history() {
 				}
 				cout << "1. Income" << endl;
 				cout << "2. Expense" << endl;
-				cout << "3. transfer" << endl;
+				cout << "3. Transfer" << endl;
 				cout << "4. Exit" << endl;
 				int p = inputControl(1, 4);
 				if (p == 4) {
@@ -1007,7 +994,7 @@ void stats() {
 		cout << "1. General/Monthly summary" << endl;
 		cout << "2. Spending by category" << endl;
 		cout << "3. Top 5 largest spending" << endl;
-		cout << "4. Exit" << endl;
+		cout << "4. Back to the menu" << endl;
 		int choice = inputControl(1, 4);
 		if (choice == 4) {
 			system("cls");
@@ -1033,24 +1020,13 @@ void stats() {
 				cout << "-----------------" << endl;
 				cout << "  MONTH SUMMARY  " << endl;
 				cout << "-----------------" << endl << endl;
-				if (accounts.empty()) {
-					cout << "Add an account first" << endl;
-					back();
-					return;
-				}
 				if (tra.size() <= 0) {
 					cout << "No transaction saved yet" << endl;
 					back();
 					break;
 				}
-				cout << "What account do you want to see?" << endl;
-				for (int i = 0;i < accounts.size();i++) {
-					cout << i + 1 << ". " << accounts[i].name << endl;
-				}
-				cout << "0. Exit" << endl;
-				int p = (inputControl(0, accounts.size()) - 1);
+				int p = selectAccount("What account do you want to see?");
 				if (p == -1) {
-					system("cls");
 					break;
 				}
 				string month = currentDay().substr(5,2);
@@ -1086,24 +1062,13 @@ void stats() {
 				cout << "-------------------" << endl;
 				cout << "  GENERAL SUMMARY  " << endl;
 				cout << "-------------------" << endl << endl;
-				if (accounts.empty()) {
-					cout << "Add an account first" << endl;
-					back();
-					return;
-				}
 				if (tra.size() <= 0) {
 					cout << "No transaction saved yet" << endl;
 					back();
 					break;
 				}
-				cout << "What account do you want to see?" << endl;
-				for (int i = 0;i < accounts.size();i++) {
-					cout << i + 1 << ". " << accounts[i].name << endl;
-				}
-				cout << "0. Exit" << endl;
-				int p = (inputControl(0, accounts.size()) - 1);
+				int p = selectAccount("What account do you want to see?");
 				if (p == -1) {
-					system("cls");
 					break;
 				}
 				int totIncome = 0;
@@ -1148,19 +1113,8 @@ void stats() {
 				back();
 				return;
 			}
-			if (accounts.empty()) {
-				cout << "Add anaccount first";
-				back();
-				return;
-			}
-			cout << "Which account you want to see?" << endl;
-			for (int i = 0;i < accounts.size();i++) {
-				cout << i + 1 << ". " << accounts[i].name << endl;
-			}
-			cout << "0. Exit" << endl;
-			int p = (inputControl(0, accounts.size()) - 1);
+			int p = selectAccount("What account do you want to see?");
 			if (p == -1) {
-				system("cls");
 				break;
 			}
 			if (tra.empty()) {
@@ -1251,7 +1205,7 @@ void bag() {
 		cout << "3. View goals" << endl;
 		cout << "4. Add goal" << endl;
 		cout << "5. Contribute to goal" << endl;
-		cout << "6. Exit" << endl;
+		cout << "6. Back to the menu" << endl;
 		int choice = inputControl(1, 6);
 		if (choice == 6) {
 			system("cls");
@@ -1271,7 +1225,7 @@ void bag() {
 				back();
 				break;
 			}
-			cout << "category  |  limit  |  spent  |  reamin" << endl<<endl<<endl;
+			cout << "category  |  limit  |  spent  |  remain" << endl<<endl<<endl;
 			for (int i = 0;i < budgets.size();i++) {
 				cout << budgets[i].category<<" : "<<budgets[i].limit<<"$" << " | ";
 				int spent = 0;
@@ -1363,7 +1317,7 @@ void bag() {
 				b.limit = l;
 				budgets.push_back(b);
 				saveBudgets();
-				cout << endl <<"Budget setted up succesfully";
+				cout << endl <<"Budget set up successfully";
 				back();
 				break;
 			}
@@ -1392,13 +1346,13 @@ void bag() {
 				if (l == 0) {
 					budgets.erase(budgets.begin() + p);
 					saveBudgets();
-					cout << "Budget updated succcesfully";
+					cout << "Budget updated succcessfully";
 					back();
 					break;
 				}
 				budgets[p].limit = l;
 				saveBudgets();
-				cout << "Budget updated succcesfully";
+				cout << "Budget updated succcessfully";
 				back();
 				break;
 			}
@@ -1449,7 +1403,7 @@ void bag() {
 			g.final = limit;
 			goals.push_back(g);
 			saveGoals();
-			cout <<endl<< "Goal added succesfully";
+			cout <<endl<< "Goal added successfully";
 			back();
 			break;
 		}
@@ -1463,7 +1417,7 @@ void bag() {
 				back();
 				break;
 			}
-			cout << "What goal you want to contibute to?" << endl << endl;
+			cout << "Which goal do you want to contibute to?" << endl << endl;
 			for (int i = 0;i < goals.size();i++) {
 				cout << i + 1<<". " << goals[i].name << endl;
 			}
@@ -1487,16 +1441,21 @@ void bag() {
 				break;
 			}
 			int p;
+			bool exit = false;
 			while (true) {
-				cout << "From which account you want to contribute?" << endl;
-				for (int i = 0;i < accounts.size();i++) {
-					cout << i + 1<<". " << accounts[i].name << endl;
+				p = selectAccount("From which account you want to contribute?");
+				if (p == -1) {
+					exit = true;
+					break;
 				}
-				p = inputControl(1, accounts.size()) - 1;
 				if (accounts[p].money < m) {
 					cout << "Not enough money in this account" << endl << endl;
 					continue;
 				}
+				break;
+			}
+			if (exit) {
+				system("cls");
 				break;
 			}
 			TRANSACTION t;
@@ -1519,7 +1478,7 @@ void bag() {
 				break;
 			}
 			else {
-				cout << "Goal updated succesfully" << endl;
+				cout << "Goal updated successfully" << endl;
 				saveGoals();
 				back();
 				break;
@@ -1544,7 +1503,7 @@ void debt() {
 		cout << "1. View debts/credits" << endl;
 		cout << "2. Add debt/credit" << endl;
 		cout << "3. Close debt/credit" << endl;
-		cout << "4. Exit" << endl;
+		cout << "4. Back to the menu" << endl;
 		int choice = inputControl(1, 4);
 		if (choice == 4) {
 			system("cls");
@@ -1658,7 +1617,7 @@ void debt() {
 				d.type = "debt";
 				debts.push_back(d);
 				saveDebts();
-				cout << "Debt added succesfully";
+				cout << "Debt added successfully";
 				back();
 				break;
 			}
@@ -1696,7 +1655,7 @@ void debt() {
 				d.type = "credit";
 				debts.push_back(d);
 				saveDebts();
-				cout << "credit added succesfully";
+				cout << "credit added successfully";
 				back();
 				break;
 			}
@@ -1773,7 +1732,7 @@ void debt() {
 					saveAccounts();
 					saveTransactions();
 					saveDebts();
-					cout << endl << "Debit closed succesfully";
+					cout << endl << "Debit closed successfully";
 					back();
 					break;
 				}
@@ -1809,7 +1768,7 @@ void debt() {
 						system("cls");
 						break;
 					}
-					cout << endl << "What account get paid?" << endl;
+					cout << endl << "Which account gets paid?" << endl;
 					for (int i = 0; i < accounts.size();i++) {
 						cout << i + 1 << ". " << accounts[i].name << endl;
 					}
@@ -1832,7 +1791,7 @@ void debt() {
 					saveAccounts();
 					saveTransactions();
 					saveDebts();
-					cout << endl << "Credit closed succesfully";
+					cout << endl << "Credit closed successfully";
 					back();
 					break;
 				}
@@ -1856,7 +1815,7 @@ int main() {
 		int choice = menu();
 		switch (choice) {
 		case 1: {
-			servers();
+			manageAccounts();
 			break;
 		}
 		case 2: {
