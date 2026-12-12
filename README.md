@@ -30,7 +30,7 @@ last ten transactions\
 all transactions\
 by account\
 by category\
-by month\
+by month
 
 <img width="495" height="202" alt="Screenshot (32)" src="https://github.com/user-attachments/assets/cf9fbe3b-ca78-4ec3-9da8-409a0280b1ee" />
 
